@@ -88,18 +88,21 @@ const MOB_ICONS = {
   iron_golem: '🤖', wolf: '🐺', cat: '🐱', horse: '🐴',
 };
 
-export const PlayerStatsModal = ({ player, onClose, onNavigateToSistemas }) => {
+export const PlayerStatsModal = ({ player, onClose, onNavigateToSistemas, allProjects = [] }) => {
   const canvasRef = useRef(null);
   const viewerRef = useRef(null);
   const cubeRef = useRef(null);
   const [animIndex, setAnimIndex] = useState(0);
-  // activeDetail: null | 'blocks' | 'mobs' | 'achievements'
+  // activeDetail: null | 'blocks' | 'mobs' | 'achievements' | 'projects'
   const [activeDetail, setActiveDetail] = useState(null);
   const [sweeping, setSweeping] = useState(false);
   const [sweepOrigin, setSweepOrigin] = useState({ x: 72, y: 42 });
   const infoRef = useRef(null);
   const { id, name, isOnline } = player;
   const isAdmin = name === 'NaviFFx';
+
+  // Obras y proyectos construidos por este jugador
+  const playerProjects = allProjects.filter(p => p.author && p.author.toLowerCase() === (name || '').toLowerCase());
 
   const [stats, setStats] = useState({
     playtime: '--', blocksMined: '--', mobsKilled: '--',
@@ -314,6 +317,13 @@ export const PlayerStatsModal = ({ player, onClose, onNavigateToSistemas }) => {
                     <div className="stat-title">MOBS ELIMINADOS</div>
                     <div className="stat-value">{stats.mobsKilled}</div>
                   </div>
+
+                  {/* PROYECTOS / GRANJAS HECHAS — clickable */}
+                  <div className="stat-card clickable-stat stat-card-projects highlight-projects" onClick={e => openDetail('projects', e)}>
+                    <div className="stat-icon">🏗️</div>
+                    <div className="stat-title">GRANJAS & CONSTRUCCIONES</div>
+                    <div className="stat-value">{playerProjects.length} {playerProjects.length === 1 ? 'obra' : 'obras'}</div>
+                  </div>
                 </div>
               ) : activeDetail === 'blocks' ? (
                 /* ─── BLOCKS DETAIL ─── */
@@ -372,7 +382,7 @@ export const PlayerStatsModal = ({ player, onClose, onNavigateToSistemas }) => {
                     ))}
                   </div>
                 </div>
-              ) : (
+              ) : activeDetail === 'achievements' ? (
                 /* ─── ACHIEVEMENTS DETAIL ─── */
                 <div className="blocks-detail-view fade-in">
                   <Cubes gridSize={5} maxAngle={35} radius={3}
@@ -411,6 +421,47 @@ export const PlayerStatsModal = ({ player, onClose, onNavigateToSistemas }) => {
                         <div className={`adv-badge ${adv.done ? 'adv-badge--done' : 'adv-badge--locked'}`} />
                       </div>
                     ))}
+                  </div>
+                </div>
+              ) : (
+                /* ─── PROJECTS / GRANJAS CONSTRUIDAS DETAIL ─── */
+                <div className="blocks-detail-view fade-in">
+                  <Cubes gridSize={5} maxAngle={35} radius={3}
+                    borderStyle="1px dashed rgba(85,255,85,0.2)"
+                    faceColor="rgba(4,12,4,0.0)" autoAnimate rippleOnClick={false} cellGap={4} />
+                  <div className="blocks-detail-header">
+                    <button className="blocks-back-btn" onClick={closeDetail}>← VOLVER</button>
+                    <div className="blocks-detail-title">
+                      <span style={{ fontSize: '1.4rem' }}>🏗️</span>
+                      <span>GRANJAS & PROYECTOS</span>
+                    </div>
+                    <div className="blocks-detail-total">{playerProjects.length} registradas</div>
+                  </div>
+                  <div className="blocks-list">
+                    {playerProjects.length === 0 ? (
+                      <div style={{ padding: '30px', textAlign: 'center', color: '#888', fontStyle: 'italic' }}>
+                        No hay proyectos registrados para este jugador aún.
+                      </div>
+                    ) : (
+                      playerProjects.map((p, i) => (
+                        <div key={p.id} className="block-detail-row player-project-row" style={{ animationDelay: `${i * 0.04}s` }}>
+                          <span className="block-detail-rank">#{i + 1}</span>
+                          <img 
+                            src={p.mcIcon} 
+                            alt={p.title} 
+                            className="mc-pixel-icon" 
+                            style={{ width: '24px', height: '24px' }} 
+                          />
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontWeight: 700, color: '#fff', fontSize: '0.9rem' }}>{p.title}</div>
+                            <div style={{ fontSize: '0.75rem', color: '#aaa' }}>{p.rate || p.sub}</div>
+                          </div>
+                          <span className={`mc-badge ${p.statusBadge}`} style={{ fontSize: '0.68rem', padding: '2px 6px' }}>
+                            {p.statusText}
+                          </span>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               )}

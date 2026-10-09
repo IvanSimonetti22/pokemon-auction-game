@@ -62,13 +62,17 @@ export const MouseParticleOverlay = () => {
     const handleMouseMove = (e) => {
       mouseRef.current.x = e.clientX;
       mouseRef.current.y = e.clientY;
+      if (mouseRef.current.isActive) {
+        startLoop();
+      }
     };
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     const handleSpawnEvent = (e) => {
       const { type, duration = 5000 } = e.detail;
       mouseRef.current.type = type;
       mouseRef.current.isActive = true;
+      startLoop();
 
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => {
@@ -78,7 +82,15 @@ export const MouseParticleOverlay = () => {
     };
     window.addEventListener('spawn-mouse-particles', handleSpawnEvent);
 
+    let isRunning = false;
+    const startLoop = () => {
+      if (isRunning) return;
+      isRunning = true;
+      animationFrameId = requestAnimationFrame(render);
+    };
+
     const render = () => {
+      // Clear canvas
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Spawn new particles if active
@@ -119,25 +131,34 @@ export const MouseParticleOverlay = () => {
         ctx.globalAlpha = p.life / p.maxLife;
         
         const img = imagesRef.current[p.type];
-        
-        // Verificamos que la imagen realmente cargó bien y no está "rota"
         const isCanvas = img instanceof HTMLCanvasElement;
         const isValid = img && (isCanvas || (img.complete && img.naturalWidth > 0));
 
         if (isValid) {
           try {
-            // Draw the image centered at (p.x, p.y)
             ctx.drawImage(img, p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
           } catch (e) {
-            // Ignorar errores silenciosos de canvas si la imagen falla en medio render
+            // Ignorar errores silenciosos de canvas
           }
         }
       });
       
       ctx.globalAlpha = 1;
+
+      // Stop loop when completely idle (0 particles and inactive mouse)
+      if (particlesRef.current.length === 0 && !mouseRef.current.isActive) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        isRunning = false;
+        return;
+      }
+
       animationFrameId = requestAnimationFrame(render);
     };
-    render();
+
+    // If particles were already active, start loop
+    if (mouseRef.current.isActive || particlesRef.current.length > 0) {
+      startLoop();
+    }
 
     return () => {
       window.removeEventListener('resize', resize);

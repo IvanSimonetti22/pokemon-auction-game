@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
     plugins: [react()],
     server: {
-        port: 3000, // Puerto estándar para desarrollo
+        port: 5173, // Puerto estándar Vite libre en Windows
         proxy: {
             '/bluemap': {
                 target: 'http://nodopersistente.duckdns.org:8100',

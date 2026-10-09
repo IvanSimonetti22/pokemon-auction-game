@@ -19,6 +19,11 @@
   stroke-dashoffset: 100;
   stroke-linecap: round;
   animation: svg-beam-spin calc(var(--duration) * 1s) linear infinite;
+  will-change: stroke-dashoffset;
+}
+
+.beam-rect-energy {
+  filter: drop-shadow(0 0 6px var(--accent-purple, #ff55ff)) drop-shadow(0 0 12px var(--accent-aqua, #55ffff));
 }
 
 @keyframes svg-beam-spin {

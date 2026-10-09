@@ -648,3 +648,33 @@
     margin-left: 0;
   }
 }
+
+/* ── Proyectos / Granjas construidas en el modal de jugador ── */
+.highlight-projects {
+  grid-column: span 2;
+  background: linear-gradient(135deg, rgba(85, 255, 85, 0.1), rgba(15, 21, 17, 0.7));
+  border-color: rgba(85, 255, 85, 0.3);
+}
+
+.highlight-projects:hover {
+  background: rgba(85, 255, 85, 0.15);
+  border-color: var(--accent-green);
+  box-shadow: 0 0 15px rgba(85, 255, 85, 0.25);
+}
+
+.player-project-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 10px 14px;
+  transition: all 0.2s ease;
+}
+
+.player-project-row:hover {
+  background: rgba(85, 255, 85, 0.08);
+  border-color: rgba(85, 255, 85, 0.3);
+  transform: translateX(3px);
+}

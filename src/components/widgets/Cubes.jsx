@@ -32,10 +32,15 @@ const Cubes = ({
   const enterDur = duration.enter;
   const leaveDur = duration.leave;
 
+  const cubesListRef = useRef([]);
+
   const tiltAt = useCallback(
     (rowCenter, colCenter) => {
       if (!sceneRef.current) return;
-      sceneRef.current.querySelectorAll('.cubes-cube').forEach(cube => {
+      if (!cubesListRef.current || cubesListRef.current.length === 0) {
+        cubesListRef.current = Array.from(sceneRef.current.querySelectorAll('.cubes-cube'));
+      }
+      cubesListRef.current.forEach(cube => {
         const r = +cube.dataset.row;
         const c = +cube.dataset.col;
         const dist = Math.hypot(r - rowCenter, c - colCenter);
@@ -53,7 +58,10 @@ const Cubes = ({
 
   const resetAll = useCallback(() => {
     if (!sceneRef.current) return;
-    sceneRef.current.querySelectorAll('.cubes-cube').forEach(cube =>
+    if (!cubesListRef.current || cubesListRef.current.length === 0) {
+      cubesListRef.current = Array.from(sceneRef.current.querySelectorAll('.cubes-cube'));
+    }
+    cubesListRef.current.forEach(cube =>
       gsap.to(cube, { duration: leaveDur, rotateX: 0, rotateY: 0, ease: 'power3.out' })
     );
   }, [leaveDur]);
@@ -89,11 +97,13 @@ const Cubes = ({
     if (!autoAnimate || !sceneRef.current) return;
     simPosRef.current = { x: Math.random() * gridSize, y: Math.random() * gridSize };
     simTargetRef.current = { x: Math.random() * gridSize, y: Math.random() * gridSize };
-    const loop = () => {
-      if (!userActiveRef.current) {
+    let lastTime = 0;
+    const loop = (now) => {
+      if (!userActiveRef.current && (now - lastTime >= 40)) { // ~25 FPS max for ambient idle cubes
+        lastTime = now;
         const pos = simPosRef.current, tgt = simTargetRef.current;
-        pos.x += (tgt.x - pos.x) * 0.02;
-        pos.y += (tgt.y - pos.y) * 0.02;
+        pos.x += (tgt.x - pos.x) * 0.03;
+        pos.y += (tgt.y - pos.y) * 0.03;
         tiltAt(pos.y, pos.x);
         if (Math.hypot(pos.x - tgt.x, pos.y - tgt.y) < 0.1) {
           simTargetRef.current = { x: Math.random() * gridSize, y: Math.random() * gridSize };

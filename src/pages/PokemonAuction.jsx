@@ -776,7 +776,6 @@ export const PokemonAuction = ({ onBack }) => {
                                 )}
                             </div>
                         </div>
-                    )}
                 </div>
             )}
 

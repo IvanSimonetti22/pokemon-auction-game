@@ -74,6 +74,8 @@ export const BeforeAfterSlider = ({ beforeImage, afterImage, alt = 'Comparativa'
                 alt={`Con Shaders - ${alt}`} 
                 className="ba-img ba-after" 
                 draggable="false" 
+                loading="lazy"
+                decoding="async"
             />
             
             {/* Imagen BEFORE (Arriba - Sin Shaders - Recortada) */}
@@ -82,6 +84,8 @@ export const BeforeAfterSlider = ({ beforeImage, afterImage, alt = 'Comparativa'
                 alt={`Sin Shaders - ${alt}`} 
                 className="ba-img ba-before" 
                 draggable="false"
+                loading="lazy"
+                decoding="async"
                 style={{ clipPath: `polygon(0 0, ${sliderPosition}% 0, ${sliderPosition}% 100%, 0 100%)` }}
             />
 
