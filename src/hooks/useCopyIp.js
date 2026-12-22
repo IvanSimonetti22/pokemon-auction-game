@@ -42,7 +42,8 @@ export const useCopyIp = () => {
   */
 
   const copyToClipboard = (textToCopy = IP, customMsg = "") => {
-    navigator.clipboard.writeText(textToCopy);
+    const text = typeof textToCopy === 'string' ? textToCopy : IP;
+    if (text) navigator.clipboard.writeText(text);
     playSound(); // 🔊 Reproducir sonido
     setToastMsg(customMsg);
     setShowToast(true); // 👇 Mostrar mensaje

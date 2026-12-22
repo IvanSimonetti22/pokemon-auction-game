@@ -4,8 +4,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  perspective: calc(var(--s) * 3);
+  perspective: calc(var(--s) * 3.5);
   perspective-origin: 50% 50%;
+  position: relative;
+}
+
+.wire-sphere-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 45%, #fff 20%), transparent 72%);
+  filter: blur(4px);
+  pointer-events: none;
 }
 
 .wire-sphere-group {
@@ -23,12 +34,13 @@
   width: var(--s);
   height: var(--s);
   border-radius: 50%;
-  border: 1.2px solid var(--c);
-  box-shadow: 0 0 6px var(--c), 0 0 12px color-mix(in srgb, var(--c) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 85%, #ffffff 15%);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--c) 65%, transparent);
   transform-style: preserve-3d;
-  opacity: 0.7;
+  opacity: 0.62;
 }
 
 .wire-ring--lat {
-  opacity: 0.5;
+  opacity: 0.45;
+  border-style: dashed;
 }

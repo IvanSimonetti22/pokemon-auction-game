@@ -187,6 +187,181 @@
   50%       { opacity: 1;   width: 140px; }
 }
 
+/* ── #1: Real Pixel-Art Minecraft Lodestone Pedestal under 3D Skin ── */
+.skin-pedestal {
+  position: absolute;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 180px;
+  height: 90px;
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 520px;
+}
+
+.mc-pedestal-slab {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  transform-style: preserve-3d;
+  transform: rotateX(62deg) rotateZ(45deg);
+  filter: drop-shadow(0 18px 14px rgba(0, 0, 0, 0.78));
+}
+
+.mc-slab-face {
+  position: absolute;
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  backface-visibility: hidden;
+}
+
+/* Top 16x16 Lodestone pixel-art texture */
+.mc-slab-top {
+  inset: 0;
+  background-image: url('https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.21.1/blocks/lodestone_top.png');
+  box-shadow: inset 0 0 0 2px rgba(85, 255, 255, 0.35), 0 0 22px rgba(167, 139, 250, 0.3);
+  transform: translateZ(26px);
+}
+
+/* Extruded front-left slab side (height 26px) */
+.mc-slab-front {
+  left: 0;
+  bottom: 0;
+  width: 112px;
+  height: 26px;
+  background-image: url('https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.21.1/blocks/lodestone_side.png');
+  background-size: 112px 112px;
+  background-position: 0 0;
+  filter: brightness(0.78);
+  transform-origin: bottom center;
+  transform: rotateX(-90deg) translateY(26px);
+}
+
+/* Extruded front-right slab side (height 26px, darker Minecraft side shading) */
+.mc-slab-right {
+  top: 0;
+  right: 0;
+  width: 26px;
+  height: 112px;
+  background-image: url('https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.21.1/blocks/lodestone_side.png');
+  background-size: 112px 112px;
+  background-position: 0 0;
+  filter: brightness(0.55);
+  transform-origin: right center;
+  transform: rotateY(90deg) translateX(26px);
+}
+
+/* Rising Minecraft pixel particles */
+.mc-pedestal-pixels {
+  position: absolute;
+  inset: -40px 10px 10px;
+  pointer-events: none;
+}
+
+.mc-pedestal-pixels span {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: #a78bfa;
+  box-shadow: 0 0 6px #a78bfa;
+  bottom: 18px;
+  opacity: 0;
+  animation: mcPixelRise 2.8s steps(12) infinite;
+}
+
+.mc-pedestal-pixels span:nth-child(1) { left: 24%; animation-delay: 0s;   background: #55ffff; box-shadow: 0 0 6px #55ffff; }
+.mc-pedestal-pixels span:nth-child(2) { left: 42%; animation-delay: 0.7s; width: 4px; height: 4px; }
+.mc-pedestal-pixels span:nth-child(3) { left: 58%; animation-delay: 1.3s; background: #55ffff; box-shadow: 0 0 6px #55ffff; }
+.mc-pedestal-pixels span:nth-child(4) { left: 72%; animation-delay: 1.9s; width: 4px; height: 4px; }
+.mc-pedestal-pixels span:nth-child(5) { left: 34%; animation-delay: 2.3s; }
+
+@keyframes mcPixelRise {
+  0%   { transform: translateY(0); opacity: 0; }
+  20%  { opacity: 0.9; }
+  85%  { opacity: 0.5; }
+  100% { transform: translateY(-78px); opacity: 0; }
+}
+
+/* ── #2: Unified Hologram Mini Icons ── */
+.holo-mini-icon {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+.holo-mini-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.holo-mini-icon--cyan {
+  color: #55ffff;
+  border-color: rgba(85, 255, 255, 0.25);
+  filter: drop-shadow(0 0 6px rgba(85, 255, 255, 0.45));
+}
+
+.holo-mini-icon--slate {
+  color: #cbd5e1;
+  border-color: rgba(203, 213, 225, 0.25);
+  filter: drop-shadow(0 0 6px rgba(248, 113, 113, 0.35));
+}
+
+.holo-mini-icon--green {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.28);
+  filter: drop-shadow(0 0 6px rgba(74, 222, 128, 0.45));
+}
+
+/* ── #3: Role Pill next to status ── */
+.player-role-pill {
+  font-family: monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.09em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #9ca3af;
+  margin-left: 4px;
+}
+
+.player-role-pill.is-admin {
+  color: #e9d5ff;
+  border-color: rgba(167, 139, 250, 0.55);
+  background: rgba(167, 139, 250, 0.18);
+  box-shadow: 0 0 10px rgba(167, 139, 250, 0.25);
+}
+
+/* ── #6: Achievements Progress Bar ── */
+.stat-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(167, 139, 250, 0.14);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.stat-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7c3aed, #c084fc, #55ffff);
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.7);
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .player-status {
   display: flex;
   align-items: center;

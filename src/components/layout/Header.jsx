@@ -38,7 +38,7 @@ export const Header = ({ activeSection, onNavigate }) => {
             >
               NODO PERSISTENTE
             </h1>
-            <div className="subtitle">Infraestructura Vanilla + • Fabric 26.2</div>
+            <div className="subtitle">Infraestructura Vanilla + • Fabric 26.4</div>
           </div>
 
           {/* Botón Hamburguesa (Solo visible en móvil) */}

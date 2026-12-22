@@ -14,6 +14,55 @@ import './MinecraftHub.css';
 // ═══════════════════════════════════════════════════
 
 const SERVER_ADDRESS = 'nodo-persistente.baires.cloud';
+const MAP_LAUNCH_DATE = new Date('2025-10-07T00:00:00-03:00');
+const MAP_ACTIVE_DAYS = Math.max(1, Math.floor((Date.now() - MAP_LAUNCH_DATE.getTime()) / 86400000));
+
+const HITOS_DATA = [
+  {
+    id: 'origen',
+    code: 'HITO // 01',
+    rarity: 'LEGENDARIO',
+    accent: 'purple',
+    icon: '🌍',
+    title: 'Origen del Nodo',
+    date: 'OCT 2025',
+    desc: 'Lanzamiento del mundo permanente Vanilla+. Un solo mapa continuo sin reinicios ni borrados.',
+    stat: '0 RESETS',
+  },
+  {
+    id: 'industrial',
+    code: 'HITO // 02',
+    rarity: 'ÉPICO',
+    accent: 'aqua',
+    icon: '⚙️',
+    title: 'Era Industrial 20 TPS',
+    date: '2026',
+    desc: 'Despliegue de granjas técnicas de hierro, pólvora, brujas, shulkers y oro corriendo estables a 20 TPS.',
+    stat: '20.0 TPS',
+  },
+  {
+    id: 'salto-26-4',
+    code: 'HITO // 03',
+    rarity: 'MÍTICO',
+    accent: 'gold',
+    icon: '🚀',
+    title: 'Salto a Fabric 26.4',
+    date: 'DIC 2026',
+    desc: 'Actualización completa del servidor con entrada 100% Vanilla sin mods obligatorios y migración automática de homes.',
+    stat: 'v26.4 LIVE',
+  },
+  {
+    id: 'ecosistema',
+    code: 'HITO // 04',
+    rarity: 'RARO',
+    accent: 'green',
+    icon: '✨',
+    title: 'AFK Verde & Logros FX',
+    date: '2026',
+    desc: 'Integración de Unplugged AFK (/unplug) y sistema diegético de logros épicos con partículas cosméticas.',
+    stat: '10 EFECTOS',
+  },
+];
 
 const ESSENTIAL_MODS = [
   { name: 'AppleSkin',         desc: 'Información útil sobre la comida',       icon: '🍎' },
@@ -28,10 +77,10 @@ const ESSENTIAL_MODS = [
 ];
 
 const VISUAL_MODS = [
-  { name: 'ElytraTrails',  desc: 'Estelas al volar con élitros',     icon: '🦋' },
-  { name: 'Flashback',     desc: 'Replay mod y grabación',           icon: '🎥' },
-  { name: 'Particle Core', desc: 'Librería de partículas',           icon: '✨' },
-  { name: 'Voxy',          desc: 'LOD extremo — horizonte infinito',  icon: '🏔️' },
+  { name: 'ElytraTrails',  desc: 'Estelas al volar con élitros',                 icon: '🦋' },
+  { name: 'Flashback',     desc: 'Replay mod y grabación',                       icon: '🎥' },
+  { name: 'Particle Core', desc: 'Librería de partículas',                       icon: '✨' },
+  { name: 'Voxy',          desc: 'LOD extremo — en espera de versión 26.4',      icon: '🏔️' },
 ];
 
 const SYSTEMS_DATA = [
@@ -69,8 +118,35 @@ const SYSTEMS_DATA = [
 
 const MODALS_DATA = {
   version: {
-    title: 'Protocolo de Actualización',
-    body: 'Versión actual: Fabric 26.2. El mapa es permanente: el servidor actualiza su versión siguiendo las releases oficiales de Minecraft. Se aplica un período mínimo de 1 mes post-lanzamiento antes de cualquier migración. Se les informará siempre antes de actualizar.',
+    title: 'Protocolo de Actualización · v26.4',
+    body: 'El mapa es permanente: el servidor actualiza su versión siguiendo las releases oficiales de Minecraft tras un período de estabilidad, conservando el mundo y las construcciones.',
+    timeline: [
+      {
+        ver: '26.4',
+        date: 'Actual',
+        current: true,
+        items: [
+          'Entrada 100% compatible con Minecraft 26.4 Vanilla (sin mods obligatorios).',
+          'Migración a BlossomHomes conservando todos los /home de los jugadores.',
+          'Pack de mods de cliente y servidor actualizados a Fabric 26.4.',
+        ],
+      },
+      {
+        ver: '26.2',
+        date: 'Anterior',
+        items: [
+          'Expansión de granjas técnicas, sistema de logros con partículas y galería.',
+          'Optimización de servidor con C2ME, Lithium, Krypton y FerriteCore.',
+        ],
+      },
+      {
+        ver: '26.1',
+        date: 'Origen',
+        items: [
+          'Inicio del mapa permanente Nodo Persistente en arquitectura Vanilla+.',
+        ],
+      },
+    ],
   },
   rendimiento: {
     title: 'Rendimiento Técnico',
@@ -98,13 +174,21 @@ const TABS = [
 // ═══════════════════════════════════════════════════
 
 const Card = ({ className = '', children, onClick, style, id }) => {
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--x', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--y', `${e.clientY - rect.top}px`);
+  };
+
   return (
     <div
       id={id}
       className={`mc-card ${className}`}
       onClick={onClick}
+      onMouseMove={handleMouseMove}
       style={style}
     >
+      <div className="mc-card-spotlight" aria-hidden="true" />
       {children}
     </div>
   );
@@ -116,8 +200,8 @@ const Card = ({ className = '', children, onClick, style, id }) => {
 // ═══════════════════════════════════════════════════
 
 const PANELS = [
-  { mods: ESSENTIAL_MODS, title: 'Mods Esenciales', sub: 'Requeridos para conectarse al servidor', icon: '🛠️', accent: 'green', badge: 'REQUERIDOS', badgeClass: 'badge-green' },
-  { mods: VISUAL_MODS,    title: 'Mods Visuales',   sub: '100% opcionales y client-side',          icon: '🎨', accent: 'gold',  badge: 'OPCIONALES', badgeClass: 'badge-gold'  },
+  { mods: ESSENTIAL_MODS, title: 'Mods Recomendados', sub: 'Opcionales — mejoran FPS y comodidad (podés entrar sin mods)', icon: '🛠️', accent: 'green', badge: 'RECOMENDADOS', badgeClass: 'badge-green' },
+  { mods: VISUAL_MODS,    title: 'Mods Visuales',     sub: '100% opcionales y client-side',                                 icon: '🎨', accent: 'gold',  badge: 'OPCIONALES',   badgeClass: 'badge-gold'  },
 ];
 
 const ModsTab = () => (
@@ -244,29 +328,88 @@ const SistemasTab = ({ onCopy }) => {
 };
 
 // ═══════════════════════════════════════════════════
+//  TAB: HITOS (Holographic Foil Collectible Cards)
+// ═══════════════════════════════════════════════════
+
+const HitoHoloCard = ({ hito }) => {
+  const handleMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    e.currentTarget.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+    e.currentTarget.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+    e.currentTarget.style.setProperty('--rx', `${((0.5 - py) * 14).toFixed(2)}deg`);
+    e.currentTarget.style.setProperty('--ry', `${((px - 0.5) * 16).toFixed(2)}deg`);
+  };
+
+  const handleLeave = (e) => {
+    e.currentTarget.style.setProperty('--rx', '0deg');
+    e.currentTarget.style.setProperty('--ry', '0deg');
+    e.currentTarget.style.setProperty('--mx', '50%');
+    e.currentTarget.style.setProperty('--my', '50%');
+  };
+
+  return (
+    <div
+      className={`hito-holo-card hito-accent-${hito.accent}`}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+    >
+      <div className="hito-holo-foil" aria-hidden="true" />
+      <div className="hito-holo-glare" aria-hidden="true" />
+      <div className="hito-holo-inner">
+        <div className="hito-holo-top">
+          <span className="hito-code">{hito.code}</span>
+          <span className="hito-rarity">{hito.rarity}</span>
+        </div>
+        <div className="hito-emblem" aria-hidden="true">{hito.icon}</div>
+        <h3 className="hito-title">{hito.title}</h3>
+        <p className="hito-desc">{hito.desc}</p>
+        <div className="hito-footer">
+          <span className="hito-date">{hito.date}</span>
+          <span className="hito-stat">{hito.stat}</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const HitosTab = () => (
+  <div className="hitos-wrapper">
+    <div className="hitos-header">
+      <h2><span className="txt-blink">_</span>MUSEO_DEL_NODO // HITOS</h2>
+      <p>Archivo holográfico del mapa permanente ({MAP_ACTIVE_DAYS} días activo · 0 resets). Pasá el cursor sobre cada carta.</p>
+    </div>
+    <div className="hitos-grid">
+      {HITOS_DATA.map((h) => <HitoHoloCard key={h.id} hito={h} />)}
+    </div>
+  </div>
+);
+
+// ═══════════════════════════════════════════════════
 //  TAB: DESCARGAS
 // ═══════════════════════════════════════════════════
 
 const STEPS = [
   {
-    num: '01', accent: 'gold', title: 'Instalar Fabric Loader',
-    desc: <>Descargá el instalador universal y seleccioná la versión <strong>26.2</strong>.</>,
+    num: '01', accent: 'gold', title: 'Instalar Fabric Loader (Opcional)',
+    desc: <>Descargá el instalador universal y seleccioná la versión <strong>26.4</strong>. <span style={{fontSize: '0.82rem', color: '#888'}}>(Si preferís jugar sin mods, podés entrar directo con Minecraft 26.4 Vanilla).</span></>,
     action: { href: 'https://fabricmc.net/use/installer/', label: '[ RUN fabric_installer.exe ]', cls: 'btn-step-secondary' },
   },
   {
-    num: '02', accent: 'purple', title: 'Descargar todos los mods',
+    num: '02', accent: 'purple', title: 'Descargar pack de mods (Opcional)',
     desc: (
       <>
-        Pack oficial. Descomprimir en <code>%appdata%/.minecraft/mods</code>.
+        Pack recomendado 26.4. Descomprimir en <code>%appdata%/.minecraft/mods</code>.
         <br/>
-        <span style={{fontSize: '0.8rem', color: '#888'}}>Aclaración: Si no querés los mods opcionales, dentro del juego tenés la lista de mods para desactivar los que no quieras.</span>
+        <span style={{fontSize: '0.8rem', color: '#888'}}>Aclaración: Ningún mod es obligatorio para entrar al servidor. Si instalás el pack, dentro del juego tenés Mod Menu para activar o desactivar los que quieras.</span>
       </>
     ),
-    action: { href: 'https://drive.google.com/file/d/1jGl0fWIxtVp63ihEBozmm0wCcdLV0mPZ/view?usp=sharing', label: '[ DOWNLOAD mods 26.2.rar ]', cls: 'btn-step-primary' },
+    action: { href: 'https://drive.google.com/file/d/1t7q5s_uWWzUxoYHvZSDC5i5uahZSNexj/view?usp=sharing', label: '[ DOWNLOAD mods 26.4.rar ]', cls: 'btn-step-primary' },
   },
   {
     num: '03', accent: 'green', title: 'Conectar al Nodo',
-    desc: 'Abrí el juego con el perfil de Fabric y usá la IP del server:',
+    desc: 'Abrí Minecraft 26.4 (Vanilla o con tu perfil de Fabric) y usá la IP del server:',
     action: { type: 'ip' },
   },
 ];
@@ -275,7 +418,7 @@ const DescargasTab = ({ onCopy }) => (
   <div className="descargas-wrapper">
     <div className="descargas-header">
       <h2><span className="txt-blink">_</span>PROTOCOL: INSTALL_CLIENT</h2>
-      <p>Sigue los pasos para configurar el cliente y conectarte al Nodo.</p>
+      <p>Podés conectarte en Minecraft 26.4 Vanilla sin mods, o seguir estos pasos opcionales para mejorar el rendimiento y la experiencia.</p>
     </div>
     <div className="descargas-steps">
       {STEPS.map(step => (
@@ -1439,18 +1582,21 @@ export const MinecraftHub = ({ onBack }) => {
       <div className="mc-topbar">
         <button className="mc-back-btn" onClick={onBack}>← VOLVER</button>
         <span className="mc-topbar-brand">NODO PERSISTENTE</span>
-        <span className="mc-topbar-tag">Fabric 26.2 · Vanilla+</span>
+        <span className="mc-topbar-tag">Fabric 26.4 · Vanilla+</span>
       </div>
 
       {/* ── Bento Grid ── */}
-      <section className="mc-bento" aria-label="Estado del servidor">
+      <section className="mc-bento mc-boot-cascade" aria-label="Estado del servidor">
 
         {/* Hero — 3/4 wide */}
         <Card className="bento-hero">
           <BorderBeam duration={8} borderWidth={2} colorFrom="var(--accent-purple)" colorTo="var(--accent-aqua)" />
-          <div className="hero-live">
-            <span className="hero-dot" aria-hidden="true" />
-            <span>24/7 ONLINE</span>
+          <div className="hero-live-row">
+            <div className="hero-live">
+              <span className="hero-dot" aria-hidden="true" />
+              <span>24/7 ONLINE</span>
+            </div>
+            <span className="hero-uptime-pill">MAPA PERMANENTE · {MAP_ACTIVE_DAYS} DÍAS · 0 RESETS</span>
           </div>
           <div className="hero-scanline" aria-hidden="true" />
           <div className="hero-body">
@@ -1468,8 +1614,8 @@ export const MinecraftHub = ({ onBack }) => {
               </h2>
               <p className="hero-sub">
                 {players
-                  ? `${players.online} / ${players.max} jugadores · Fabric 26.2 · Vanilla+`
-                  : 'Infraestructura dedicada · Fabric 26.2 · Vanilla+'}
+                  ? `${players.online} / ${players.max} jugadores · Fabric 26.4 · Vanilla+`
+                  : 'Infraestructura dedicada · Fabric 26.4 · Vanilla+'}
               </p>
               <code className="hero-address">{SERVER_ADDRESS}</code>
             </div>
@@ -1509,15 +1655,18 @@ export const MinecraftHub = ({ onBack }) => {
         </Card>
 
         {/* Stat — Version (col 4, row 1) */}
-        <Card className="bento-stat" onClick={() => setModal('version')} style={{ cursor: 'pointer' }}>
-          <div className="stat-icon" aria-hidden="true" style={{ color: 'var(--accent-purple)' }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-            </svg>
+        <Card className="bento-stat bento-stat-version" onClick={() => setModal('version')} style={{ cursor: 'pointer' }}>
+          <div className="stat-head-row">
+            <div className="stat-icon" aria-hidden="true" style={{ color: 'var(--accent-purple)' }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              </svg>
+            </div>
+            <span className="version-new-pill">NEW · 26.4</span>
           </div>
           <span className="stat-label">Versión</span>
-          <strong className="stat-value" style={{ color: 'var(--accent-purple)' }}>Fabric 26.2</strong>
-          <span className="stat-cta">Toca para saber más →</span>
+          <strong className="stat-value" style={{ color: 'var(--accent-purple)' }}>Fabric 26.4</strong>
+          <span className="stat-cta">Ver changelog →</span>
         </Card>
 
         {/* IP Terminal — cols 1-2, row 2 */}
@@ -1532,10 +1681,22 @@ export const MinecraftHub = ({ onBack }) => {
         </Card>
 
         {/* Stat — TPS (col 3, row 2) */}
-        <Card className="bento-stat" onClick={() => setModal('rendimiento')} style={{ cursor: 'pointer' }}>
-          <div className="stat-icon" aria-hidden="true" style={{ color: 'var(--accent-green)' }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        <Card className="bento-stat bento-stat-tps" onClick={() => setModal('rendimiento')} style={{ cursor: 'pointer' }}>
+          <div className="stat-head-row">
+            <div className="stat-icon" aria-hidden="true" style={{ color: 'var(--accent-green)' }}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <svg className="tps-ecg" viewBox="0 0 110 24" aria-hidden="true">
+              <path
+                className="tps-ecg-bg"
+                d="M0 12 L22 12 L28 12 L33 4 L39 20 L45 9 L50 12 L75 12 L81 12 L86 4 L92 20 L98 9 L103 12 L110 12"
+              />
+              <path
+                className="tps-ecg-pulse"
+                d="M0 12 L22 12 L28 12 L33 4 L39 20 L45 9 L50 12 L75 12 L81 12 L86 4 L92 20 L98 9 L103 12 L110 12"
+              />
             </svg>
           </div>
           <span className="stat-label">Rendimiento</span>
@@ -1576,7 +1737,7 @@ export const MinecraftHub = ({ onBack }) => {
       </div>
 
       {/* ── Tab Content ── */}
-      <section className="mc-tab-panel">
+      <section key={activeTab} className="mc-tab-panel mc-tab-enter">
         {activeTab === 'mods'      && <ModsTab />}
         {activeTab === 'sistemas'  && <SistemasTab onCopy={copyToClipboard} />}
         {activeTab === 'descargas' && <DescargasTab onCopy={copyToClipboard} />}
@@ -1588,6 +1749,7 @@ export const MinecraftHub = ({ onBack }) => {
           />
         )}
         {activeTab === 'galeria'   && <GaleriaTab />}
+        {activeTab === 'hitos'     && <HitosTab />}
       </section>
 
       {/* ── Info Modal ── */}
@@ -1605,6 +1767,26 @@ export const MinecraftHub = ({ onBack }) => {
               <button className="mc-modal-close" onClick={() => setModal(null)} aria-label="Cerrar">✕</button>
             </div>
             <p>{MODALS_DATA[modal].body}</p>
+            {MODALS_DATA[modal].timeline && (
+              <div className="mc-version-timeline">
+                {MODALS_DATA[modal].timeline.map((entry) => (
+                  <div key={entry.ver} className={`mc-tl-item ${entry.current ? 'is-current' : ''}`}>
+                    <div className="mc-tl-dot" aria-hidden="true" />
+                    <div className="mc-tl-content">
+                      <div className="mc-tl-head">
+                        <span className="mc-tl-ver">Fabric {entry.ver}</span>
+                        <span className="mc-tl-tag">{entry.date}</span>
+                      </div>
+                      <ul className="mc-tl-list">
+                        {entry.items.map((txt, idx) => (
+                          <li key={idx}>{txt}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

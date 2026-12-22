@@ -88,6 +88,59 @@ const MOB_ICONS = {
   iron_golem: '🤖', wolf: '🐺', cat: '🐱', horse: '🐴',
 };
 
+const AnimatedNumber = ({ target, suffix = '' }) => {
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    const num = Number(target);
+    if (!Number.isFinite(num) || num <= 0) { setVal(num || 0); return; }
+    let raf;
+    const start = performance.now();
+    const dur = 520;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setVal(Math.round(num * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return <>{val.toLocaleString()}{suffix}</>;
+};
+
+const HoloClockIcon = () => (
+  <div className="holo-mini-icon holo-mini-icon--cyan" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+      <circle cx="12" cy="13" r="8" strokeDasharray="3 2" />
+      <circle cx="12" cy="13" r="5.5" opacity="0.45" />
+      <line x1="12" y1="13" x2="12" y2="9.2" />
+      <line x1="12" y1="13" x2="15" y2="14.5" />
+      <line x1="9.5" y1="2.5" x2="14.5" y2="2.5" />
+    </svg>
+  </div>
+);
+
+const HoloSkullIcon = () => (
+  <div className="holo-mini-icon holo-mini-icon--slate" aria-hidden="true">
+    <svg viewBox="0 0 16 16" shapeRendering="crispEdges">
+      <path fill="currentColor" fillOpacity="0.22" d="M3 2h10v9H3z M4 11h8v3H4z" />
+      <path fill="currentColor" d="M3 2h10v1H3z M2 3h1v7H2z M13 3h1v7h-1z M3 10h2v1H3z M11 10h2v1h-2z M4 11h1v3H4z M11 11h1v3h-1z M5 13h6v1H5z M7 11h1v2H7z M9 11h1v2H9z" />
+      <rect x="4" y="6" width="3" height="2" fill="currentColor" />
+      <rect x="9" y="6" width="3" height="2" fill="currentColor" />
+      <rect x="7" y="9" width="2" height="1" fill="currentColor" opacity="0.8" />
+    </svg>
+  </div>
+);
+
+const HoloBuildIcon = () => (
+  <div className="holo-mini-icon holo-mini-icon--green" aria-hidden="true">
+    <svg viewBox="0 0 16 16" shapeRendering="crispEdges">
+      <path fill="currentColor" d="M4 2h6v2H8v1H6V4H4z M10 3h2v2h1v4h-2V6h-1z" />
+      <path fill="currentColor" fillOpacity="0.7" d="M8 6h2v2H8z M6 8h2v2H6z M4 10h2v2H4z M2 12h2v2H2z" />
+    </svg>
+  </div>
+);
+
 export const PlayerStatsModal = ({ player, onClose, onNavigateToSistemas, allProjects = [] }) => {
   const canvasRef = useRef(null);
   const viewerRef = useRef(null);
@@ -105,8 +158,9 @@ export const PlayerStatsModal = ({ player, onClose, onNavigateToSistemas, allPro
   const playerProjects = allProjects.filter(p => p.author && p.author.toLowerCase() === (name || '').toLowerCase());
 
   const [stats, setStats] = useState({
-    playtime: '--', blocksMined: '--', mobsKilled: '--',
-    deaths: '--', lastSeen: '...', achievementsDone: '--',
+    playtime: '--', blocksMined: '--', blocksRaw: 0, mobsKilled: '--', mobsRaw: 0,
+    deaths: '--', deathsRaw: 0, lastSeen: isOnline ? 'Conectado ahora' : 'Miembro del Nodo',
+    achievementsDone: '--', achievementsCount: 0, achievementsTotal: HARD_ADVANCEMENTS.length,
     minedBreakdown: [], mobBreakdown: [], achievementsBreakdown: []
   });
 
@@ -177,9 +231,14 @@ export const PlayerStatsModal = ({ player, onClose, onNavigateToSistemas, allPro
       ...prev,
       playtime: playtimeStr,
       blocksMined: totalBlocks.toLocaleString(),
+      blocksRaw: totalBlocks,
       mobsKilled: mobs.toLocaleString(),
+      mobsRaw: mobs,
       deaths: deaths.toLocaleString(),
+      deathsRaw: deaths,
       achievementsDone: `${achievementsDone}/${HARD_ADVANCEMENTS.length}`,
+      achievementsCount: achievementsDone,
+      achievementsTotal: HARD_ADVANCEMENTS.length,
       minedBreakdown: topBlocks,
       mobBreakdown,
       achievementsBreakdown
@@ -187,9 +246,9 @@ export const PlayerStatsModal = ({ player, onClose, onNavigateToSistemas, allPro
 
     // Plan API — only for lastSeen
     fetch(`/api/plan/v1/player?player=${encodeURIComponent(name)}`)
-      .then(r => r.json())
+      .then(r => { if (!r.ok) throw new Error(); return r.json(); })
       .then(data => {
-        let lastSeenText = isOnline ? 'Conectado ahora' : 'Desconocido';
+        let lastSeenText = isOnline ? 'Conectado ahora' : 'Miembro del Nodo';
         if (data.info?.last_seen) {
           const diffMins = Math.floor((Date.now() - data.info.last_seen) / 60000);
           if (diffMins < 5) lastSeenText = 'Conectado ahora';
@@ -198,7 +257,9 @@ export const PlayerStatsModal = ({ player, onClose, onNavigateToSistemas, allPro
         }
         setStats(prev => ({ ...prev, lastSeen: lastSeenText }));
       })
-      .catch(() => {});
+      .catch(() => {
+        setStats(prev => ({ ...prev, lastSeen: isOnline ? 'Conectado ahora' : 'Miembro del Nodo' }));
+      });
   }, [name, isOnline]);
 
   // ── Skin viewer ──
@@ -251,6 +312,16 @@ export const PlayerStatsModal = ({ player, onClose, onNavigateToSistemas, allPro
           {/* Left: 3D Skin */}
           <div className="player-skin-container">
             <div className="skin-glow" />
+            <div className="skin-pedestal" aria-hidden="true">
+              <div className="mc-pedestal-slab">
+                <div className="mc-slab-face mc-slab-top" />
+                <div className="mc-slab-face mc-slab-front" />
+                <div className="mc-slab-face mc-slab-right" />
+              </div>
+              <div className="mc-pedestal-pixels">
+                <span /><span /><span /><span /><span />
+              </div>
+            </div>
             <canvas ref={canvasRef} className="player-skin-3d" />
             <button className="player-rank-badge" onClick={cyclePose} title="Click para cambiar pose">
               📸 POSE
@@ -275,6 +346,9 @@ export const PlayerStatsModal = ({ player, onClose, onNavigateToSistemas, allPro
               <div className="player-status">
                 <span className={`status-dot ${isOnline ? 'online' : 'offline'}`} />
                 <span style={{ color: isOnline ? '#55ff55' : '#aaa' }}>{stats.lastSeen}</span>
+                <span className={`player-role-pill ${isAdmin ? 'is-admin' : ''}`}>
+                  {isAdmin ? 'ADMIN' : 'MIEMBRO'}
+                </span>
               </div>
 
               {sweeping && (
@@ -286,43 +360,53 @@ export const PlayerStatsModal = ({ player, onClose, onNavigateToSistemas, allPro
               {!activeDetail ? (
                 <div className={`stats-grid fade-in ${sweeping ? 'sweeping' : ''}`}>
                   <div className="stat-card">
-                    <div className="stat-icon">⏱️</div>
+                    <HoloClockIcon />
                     <div className="stat-title">TIEMPO JUGADO</div>
                     <div className="stat-value">{stats.playtime}</div>
                   </div>
 
-                  {/* LOGROS — clickable → sphere */}
+                  {/* LOGROS — clickable → sphere + progress bar */}
                   <div className="stat-card clickable-stat" onClick={e => openDetail('achievements', e)}>
                     <WireSphere color="#a78bfa" size={44} speed={9} />
                     <div className="stat-title">LOGROS</div>
-                    <div className="stat-value">{stats.achievementsDone}</div>
+                    <div className="stat-value">
+                      <AnimatedNumber target={stats.achievementsCount} />/{stats.achievementsTotal}
+                    </div>
+                    <div className="stat-progress-track" aria-hidden="true">
+                      <div
+                        className="stat-progress-fill"
+                        style={{ width: `${Math.min(100, (stats.achievementsCount / Math.max(1, stats.achievementsTotal)) * 100)}%` }}
+                      />
+                    </div>
                   </div>
 
                   {/* BLOQUES — clickable → cube */}
                   <div className="stat-card clickable-stat stat-card-blocks" onClick={e => openDetail('blocks', e)}>
                     <MinedCube ref={cubeRef} onCubeClick={() => {}} />
                     <div className="stat-title">BLOQUES MINADOS</div>
-                    <div className="stat-value">{stats.blocksMined}</div>
+                    <div className="stat-value"><AnimatedNumber target={stats.blocksRaw} /></div>
                   </div>
 
                   <div className="stat-card">
-                    <div className="stat-icon">💀</div>
+                    <HoloSkullIcon />
                     <div className="stat-title">MUERTES</div>
-                    <div className="stat-value">{stats.deaths}</div>
+                    <div className="stat-value"><AnimatedNumber target={stats.deathsRaw} /></div>
                   </div>
 
                   {/* MOBS — clickable → sword */}
                   <div className="stat-card highlight-stat clickable-stat" onClick={e => openDetail('mobs', e)}>
                     <WireSword color="#f87171" size={44} />
                     <div className="stat-title">MOBS ELIMINADOS</div>
-                    <div className="stat-value">{stats.mobsKilled}</div>
+                    <div className="stat-value"><AnimatedNumber target={stats.mobsRaw} /></div>
                   </div>
 
                   {/* PROYECTOS / GRANJAS HECHAS — clickable */}
                   <div className="stat-card clickable-stat stat-card-projects highlight-projects" onClick={e => openDetail('projects', e)}>
-                    <div className="stat-icon">🏗️</div>
+                    <HoloBuildIcon />
                     <div className="stat-title">GRANJAS & CONSTRUCCIONES</div>
-                    <div className="stat-value">{playerProjects.length} {playerProjects.length === 1 ? 'obra' : 'obras'}</div>
+                    <div className="stat-value">
+                      <AnimatedNumber target={playerProjects.length} suffix={playerProjects.length === 1 ? ' obra' : ' obras'} />
+                    </div>
                   </div>
                 </div>
               ) : activeDetail === 'blocks' ? (
